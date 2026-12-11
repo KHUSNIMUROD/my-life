@@ -1,5 +1,5 @@
 /* MY LIFE service worker: oflayn ishlash + bildirishnomalar. */
-const VERSION = 'mylife-v1';
+const VERSION = 'mylife-v2';
 const ASSETS = ['./', 'index.html', 'css/app.css', 'js/config.js', 'js/icons.js', 'js/core.js', 'js/views.js', 'js/xlsx.js', 'js/main.js',
   'vendor/supabase.js', 'vendor/chart.umd.js', 'fonts/inter-latin-wght-normal.woff2', 'fonts/inter-latin-ext-wght-normal.woff2', 'fonts/inter-cyrillic-wght-normal.woff2',
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/badge-72.png'];

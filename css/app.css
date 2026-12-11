@@ -424,3 +424,4 @@ details.tgroup>summary::-webkit-details-marker{display:none}
 @media (max-width:900px){.ph .acts .dsk{display:none}}
 @media (max-width:560px){.ph .acts .lbl-d{display:none}.ph .acts{gap:6px}}
 body:has(#sheet) .toasts{top:16px;bottom:auto}
+.userbox small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

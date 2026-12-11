@@ -1,14 +1,16 @@
-/* MY LIFE — yadro: vaqt (Asia/Almaty), ma’lumotlar bazasi (IndexedDB + Supabase sinxron), model. */
+/* MY LIFE — ядро: время (Asia/Almaty), база данных (IndexedDB + синхронизация Supabase), модель. */
 (function () {
 'use strict';
 const TZ = 'Asia/Almaty';
 
 /* ---------------- Vaqt ---------------- */
-const MONTHS = ['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'];
-const MONTHS_C = MONTHS.map(m => m[0].toUpperCase() + m.slice(1));
-const MON_S = ['yan','fev','mar','apr','may','iyn','iyl','avg','sen','okt','noy','dek'];
-const WD = ['Dushanba','Seshanba','Chorshanba','Payshanba','Juma','Shanba','Yakshanba'];
-const WD_S = ['Du','Se','Ch','Pa','Ju','Sh','Ya'];
+const MONTHS = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const MONTHS_C = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const MON_S = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+const WD = ['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
+const WD_S = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+const pl = (n, f) => { const a = Math.abs(n) % 100, b = a % 10; return f[a > 10 && a < 20 ? 2 : b === 1 ? 0 : b >= 2 && b <= 4 ? 1 : 2]; };
+const pn = (n, f) => n + ' ' + pl(n, f);
 const FMT = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
 function parts(ts) { const p = {}; for (const x of FMT.formatToParts(ts)) p[x.type] = x.value; if (p.hour === '24') p.hour = '00'; return p; }
 function now(ts = Date.now()) { const p = parts(ts); return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}`, min: +p.hour * 60 + +p.minute, sec: +p.second, ts }; }
@@ -25,17 +27,17 @@ function tzOff(ts) { const p = parts(ts); return Date.UTC(+p.year, +p.month - 1,
 function localToTs(date, time = '00:00') { const [y, m, d] = date.split('-').map(Number); const [h, mi] = time.split(':').map(Number); const g = Date.UTC(y, m - 1, d, h, mi); let t = g - tzOff(g); t = g - tzOff(t); return t; }
 const hm = t => { if (!t) return null; const [h, m] = t.split(':').map(Number); return h * 60 + m; };
 const mh = m => { m = Math.max(0, Math.min(24 * 60 - 1, Math.round(m))); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
-function durTxt(min) { min = Math.round(min); if (min < 60) return min + ' daq'; const h = Math.floor(min / 60), m = min % 60; return m ? `${h} soat ${m} daq` : `${h} soat`; }
-function dateLong(s) { const d = D(s); return `${d.getUTCDate()}-${MONTHS[d.getUTCMonth()]}`; }
-function dateFull(s) { const d = D(s); return `${WD[dow(s)]}, ${d.getUTCDate()}-${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`; }
+function durTxt(min) { min = Math.round(min); if (min < 60) return min + ' мин'; const h = Math.floor(min / 60), m = min % 60; return m ? `${h} ч ${m} мин` : `${h} ч`; }
+function dateLong(s) { const d = D(s); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`; }
+function dateFull(s) { const d = D(s); return `${WD[dow(s)]}, ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`; }
 function dateShort(s) { const d = D(s); return `${d.getUTCDate()} ${MON_S[d.getUTCMonth()]}`; }
 function relDay(s, base = today()) {
   const n = diffDays(base, s);
-  if (n === 0) return 'Bugun'; if (n === 1) return 'Ertaga'; if (n === -1) return 'Kecha';
+  if (n === 0) return 'Сегодня'; if (n === 1) return 'Завтра'; if (n === -1) return 'Вчера';
   if (n > 1 && n < 7) return WD[dow(s)];
   return dateShort(s) + (D(s).getUTCFullYear() !== D(base).getUTCFullYear() ? ' ' + D(s).getUTCFullYear() : '');
 }
-function relMin(min) { if (min <= 0) return 'hozir'; if (min < 60) return `${min} daqiqadan keyin`; const h = Math.floor(min / 60), m = min % 60; if (h < 24) return m ? `${h} soat ${m} daqiqadan keyin` : `${h} soatdan keyin`; return `${Math.round(h / 24)} kundan keyin`; }
+function relMin(min) { if (min <= 0) return 'сейчас'; if (min < 60) return `через ${pn(min, ['минуту','минуты','минут'])}`; const h = Math.floor(min / 60), m = min % 60; if (h < 24) return m ? `через ${h} ч ${m} мин` : `через ${pn(h, ['час','часа','часов'])}`; return `через ${pn(Math.round(h / 24), ['день','дня','дней'])}`; }
 
 /* ---------------- Yordamchilar ---------------- */
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -44,30 +46,30 @@ const ic = (n, c = '') => `<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="
 const clone = o => JSON.parse(JSON.stringify(o));
 
 const CATS = {
-  work:     { name: 'Ish',       color: '#2563EB', icon: 'briefcase' },
-  sport:    { name: 'Sport',     color: '#059669', icon: 'dumbbell' },
-  meet:     { name: 'Uchrashuv', color: '#7C3AED', icon: 'users' },
-  shop:     { name: 'Xarid',     color: '#D97706', icon: 'shopping-bag' },
-  family:   { name: 'Oila',      color: '#DB2777', icon: 'heart' },
-  personal: { name: 'Shaxsiy',   color: '#0891B2', icon: 'user-round' },
-  study:    { name: 'O‘qish',    color: '#4F46E5', icon: 'book-open' },
-  health:   { name: 'Sog‘liq',   color: '#DC2626', icon: 'heart-pulse' },
-  other:    { name: 'Boshqa',    color: '#64748B', icon: 'tag' }
+  work:     { name: 'Работа',   color: '#2563EB', icon: 'briefcase' },
+  sport:    { name: 'Спорт',    color: '#059669', icon: 'dumbbell' },
+  meet:     { name: 'Встреча',  color: '#7C3AED', icon: 'users' },
+  shop:     { name: 'Покупки',  color: '#D97706', icon: 'shopping-bag' },
+  family:   { name: 'Семья',    color: '#DB2777', icon: 'heart' },
+  personal: { name: 'Личное',   color: '#0891B2', icon: 'user-round' },
+  study:    { name: 'Учёба',    color: '#4F46E5', icon: 'book-open' },
+  health:   { name: 'Здоровье', color: '#DC2626', icon: 'heart-pulse' },
+  other:    { name: 'Другое',   color: '#64748B', icon: 'tag' }
 };
 const cat = k => CATS[k] || CATS.other;
-const PRIO = { low: 'Past', mid: 'O‘rta', high: 'Yuqori' };
+const PRIO = { low: 'Низкая', mid: 'Средняя', high: 'Высокая' };
 const PRIO_W = { high: 0, mid: 1, low: 2 };
-const REMIND = [[null, 'Yo‘q'], [0, 'Boshlanishida'], [5, '5 daqiqa oldin'], [10, '10 daqiqa oldin'], [30, '30 daqiqa oldin'], [60, '1 soat oldin'], [120, '2 soat oldin'], [1440, '1 kun oldin']];
-const REPEAT = { none: 'Takrorlanmaydi', daily: 'Har kuni', weekdays: 'Ish kunlari (Du–Ju)', weekly: 'Har hafta', monthly: 'Har oy' };
+const REMIND = [[null, 'Без напоминания'], [0, 'В момент начала'], [5, 'За 5 минут'], [10, 'За 10 минут'], [30, 'За 30 минут'], [60, 'За 1 час'], [120, 'За 2 часа'], [1440, 'За 1 день']];
+const REPEAT = { none: 'Не повторять', daily: 'Каждый день', weekdays: 'По будням (Пн–Пт)', weekly: 'Каждую неделю', monthly: 'Каждый месяц' };
 const PLACE_TYPES = {
-  work: { name: 'Ish', cat: 'work', icon: 'briefcase' },
-  gym: { name: 'Sport zal', cat: 'sport', icon: 'dumbbell' },
-  meet: { name: 'Uchrashuv', cat: 'meet', icon: 'users' },
-  shop: { name: 'Do‘kon', cat: 'shop', icon: 'shopping-bag' },
-  family: { name: 'Oila bilan vaqt', cat: 'family', icon: 'heart' },
-  personal: { name: 'Shaxsiy ishlar', cat: 'personal', icon: 'user-round' },
-  home: { name: 'Uy', cat: 'personal', icon: 'house' },
-  other: { name: 'Boshqa', cat: 'other', icon: 'map-pin' }
+  work: { name: 'Работа', cat: 'work', icon: 'briefcase' },
+  gym: { name: 'Спортзал', cat: 'sport', icon: 'dumbbell' },
+  meet: { name: 'Встреча', cat: 'meet', icon: 'users' },
+  shop: { name: 'Магазин', cat: 'shop', icon: 'shopping-bag' },
+  family: { name: 'Время с семьёй', cat: 'family', icon: 'heart' },
+  personal: { name: 'Личные дела', cat: 'personal', icon: 'user-round' },
+  home: { name: 'Дом', cat: 'personal', icon: 'house' },
+  other: { name: 'Другое', cat: 'other', icon: 'map-pin' }
 };
 const ptype = k => PLACE_TYPES[k] || PLACE_TYPES.other;
 const mapLink = (addr, url) => url || (addr ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(addr) : '');
@@ -323,7 +325,7 @@ function taskBucket(t, base = today()) {
 }
 const overdue = (t, base = today()) => !t.done && t.deadline && t.deadline < base;
 
-window.ML = { TZ, MONTHS, MONTHS_C, MON_S, WD, WD_S, now, today, D, ds, addDays, dow, weekStart, diffDays, addMonths, daysInMonth, localToTs, hm, mh, durTxt, dateLong, dateFull, dateShort, relDay, relMin,
+window.ML = { TZ, pl, pn, MONTHS, MONTHS_C, MON_S, WD, WD_S, now, today, D, ds, addDays, dow, weekStart, diffDays, addMonths, daysInMonth, localToTs, hm, mh, durTxt, dateLong, dateFull, dateShort, relDay, relMin,
   esc, uid, ic, clone, CATS, cat, PRIO, PRIO_W, REMIND, REPEAT, PLACE_TYPES, ptype, mapLink, gisLink,
   Store, Cloud, Sync, occursOn, occ, sortOcc, plansOn, plansRange, getOcc, endMin, setDone, moveOcc, deleteOcc, freeSlots, freeTotal, taskBucket, overdue };
 })();

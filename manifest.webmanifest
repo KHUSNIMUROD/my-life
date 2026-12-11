@@ -1,8 +1,8 @@
 {
   "name": "MY LIFE — Personal Planner",
   "short_name": "MY LIFE",
-  "description": "Kunlik rejalar, haftalik kalendar, vazifalar, joylar va eslatmalar",
-  "lang": "uz",
+  "description": "Планы на день, календарь на неделю, задачи, места и напоминания",
+  "lang": "ru",
   "start_url": "./#home",
   "scope": "./",
   "display": "standalone",
@@ -16,8 +16,8 @@
     { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
   ],
   "shortcuts": [
-    { "name": "Bugungi reja", "url": "./#day" },
-    { "name": "Haftalik kalendar", "url": "./#week" },
-    { "name": "Vazifalar", "url": "./#tasks" }
+    { "name": "План на сегодня", "url": "./#day" },
+    { "name": "Календарь на неделю", "url": "./#week" },
+    { "name": "Задачи", "url": "./#tasks" }
   ]
 }

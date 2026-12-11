@@ -1,28 +1,26 @@
 # MY LIFE — Personal Planner & Daily Organizer
 
-Shaxsiy rejalashtiruvchi web-ilova: kunlik rejalar, haftalik kalendar, vazifalar, joylar, eslatmalar va statistika. Vaqt zonasi: **Asia/Almaty**.
+Личный планировщик: планы на день, календарь на неделю, задачи, места, напоминания и статистика. Часовой пояс: **Asia/Almaty**.
 
-## Imkoniyatlar
-- **Bosh sahifa** — sana, hafta kuni, jonli soat, bugungi/bajarilgan/qolgan rejalar, eng yaqin reja, kunlik progress, ertangi kun, muhim (pin) rejalar, bugungi vazifalar.
-- **Kunlik reja** — nom, sana, boshlanish/tugash, joy, manzil, izoh, muhimlik (Past/O‘rta/Yuqori), kategoriya, bajarildi holati. Qo‘shish, tahrirlash, o‘chirish (bekor qilish bilan), bajarildi deb belgilash. Vaqt chizig‘i, bo‘sh vaqtlar, «hozir» chizig‘i, filtrlar.
-- **Haftalik kalendar** — Dushanba–Yakshanba; kompyuterda soatlik jadval (sichqoncha bilan boshqa kun/vaqtga sudrash), telefonda ro‘yxat (bosib turib sudrash). Bo‘sh vaqtlar, bugungi kun ajratilgan.
-- **Joylar** — Ish, Sport zal, Uchrashuv, Do‘kon, Oila bilan vaqt, Shaxsiy ishlar; manzil, Google Maps / 2GIS havolasi.
-- **Vazifalar** — Bugun / Bu hafta / Keyinroq / Bajarilgan, deadline, muddati o‘tganlar belgisi.
-- **Eslatmalar** — 5/10/30 daqiqa, 1–2 soat, 1 kun oldin; brauzer bildirishnomasi (service worker orqali) + ilova ichida.
-- **Statistika** — kunlik bajarilganlar, haftalik samaradorlik, oylik rejalar, bajarilmaganlar, kategoriyalar bo‘yicha vaqt (Chart.js).
-- Qidiruv va sana bo‘yicha filter, takrorlanuvchi rejalar (har kuni / ish kunlari / har hafta / har oy), pin, boshqa sanaga ko‘chirish, PDF va Excel eksport, JSON zaxira/tiklash, yorug‘/qorong‘i mavzu, PWA (oflayn ishlaydi, bosh ekranga o‘rnatiladi).
+Сайт: https://khusnimurod.github.io/my-life/
 
-## Ma’lumotlar qayerda saqlanadi
-- **Lokal rejim** (standart): brauzerdagi IndexedDB bazasida — sahifa yangilansa ham yo‘qolmaydi.
-- **Hisob + bulut** (Supabase): email/parol bilan kirish, ma’lumotlar bulutdagi PostgreSQL bazasida, barcha qurilmalarda sinxron. Internet bo‘lmasa ham ishlaydi, keyin sinxronlanadi.
+## Возможности
+- **Главная** — дата, день недели, живые часы, планы на сегодня (всего / выполнено / осталось), ближайший план, прогресс дня, план на завтра, важные планы, задачи на сегодня.
+- **План дня** — название, дата, начало/конец, место, адрес, заметка, важность (низкая/средняя/высокая), категория, статус. Добавление, редактирование, удаление (с отменой), отметка о выполнении. Таймлайн со свободным временем и линией «сейчас», фильтры.
+- **Неделя** — Пн–Вс; на компьютере сетка по часам (перетаскивание мышью на другой день/время), на телефоне список (нажать и удерживать, затем перетащить). Свободное время, сегодняшний день выделен.
+- **Места** — Работа, Спортзал, Встреча, Магазин, Время с семьёй, Личные дела; адрес, ссылки на Google Maps / 2GIS.
+- **Задачи** — Сегодня / На этой неделе / Позже / Выполнено, сроки, просроченные отмечены.
+- **Напоминания** — за 5/10/30 минут, 1–2 часа, 1 день; уведомления браузера + внутри приложения.
+- **Статистика** — выполнено по дням, продуктивность по неделям, планы по месяцам, невыполненные, время по категориям.
+- Поиск и фильтр по датам, повторяющиеся планы (каждый день / по будням / каждую неделю / каждый месяц), закрепление, перенос на другую дату, экспорт в PDF и Excel, резервная копия JSON, светлая/тёмная тема, PWA (работает офлайн, устанавливается на экран «Домой»).
 
-### Supabase’ni ulash (5 daqiqa, bepul)
-1. https://supabase.com da yangi loyiha yarating.
-2. **SQL Editor** → `supabase.sql` faylidagi kodni ishga tushiring.
-3. **Authentication → URL Configuration** → Site URL ga saytingiz manzilini yozing.
-4. **Project Settings → API** dan `Project URL` va `anon public` kalitni `js/config.js` ga yozing.
+## Где хранятся данные
+- **Локальный режим**: IndexedDB в браузере — данные не пропадают после обновления страницы.
+- **Аккаунт + облако** (Supabase): вход по email и паролю, данные в облачной базе PostgreSQL, синхронизация между устройствами. Без интернета приложение работает и синхронизируется позже.
 
-## Ishga tushirish
-Build kerak emas — oddiy statik sayt. Lokal: `python3 -m http.server` va `http://localhost:8000`. Hostinq: GitHub Pages, Netlify va h.k.
+Схема базы — `supabase.sql` (таблица `items` с RLS: каждый пользователь видит только свои записи). Ключи — в `js/config.js`.
 
-Klaviatura: `N` — yangi reja, `/` — qidiruv, `T` — bugun, `W` — hafta.
+## Запуск
+Сборка не нужна — это статический сайт. Локально: `python3 -m http.server` и `http://localhost:8000`.
+
+Клавиши: `N` — новый план, `/` — поиск, `T` — сегодня, `W` — неделя.
