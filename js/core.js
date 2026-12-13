@@ -60,7 +60,7 @@ const cat = k => CATS[k] || CATS.other;
 const PRIO = { low: 'Низкая', mid: 'Средняя', high: 'Высокая' };
 const PRIO_W = { high: 0, mid: 1, low: 2 };
 const REMIND = [[null, 'Без напоминания'], [0, 'В момент начала'], [5, 'За 5 минут'], [10, 'За 10 минут'], [30, 'За 30 минут'], [60, 'За 1 час'], [120, 'За 2 часа'], [1440, 'За 1 день']];
-const REPEAT = { none: 'Не повторять', daily: 'Каждый день', weekdays: 'По будням (Пн–Пт)', weekly: 'Каждую неделю', monthly: 'Каждый месяц' };
+const REPEAT = { none: 'Не повторять', daily: 'Каждый день', weekdays: 'По будням (Пн–Пт)', weekly: 'Каждую неделю', monthly: 'Каждый месяц', yearly: 'Каждый год' };
 const PLACE_TYPES = {
   work: { name: 'Работа', cat: 'work', icon: 'briefcase' },
   gym: { name: 'Спортзал', cat: 'sport', icon: 'dumbbell' },
@@ -258,6 +258,12 @@ function occursOn(p, date) {
     const a = D(p.date).getUTCDate(), d = D(date), dd = d.getUTCDate();
     const last = daysInMonth(d.getUTCFullYear(), d.getUTCMonth() + 1);
     return dd === Math.min(a, last);
+  }
+  if (r === 'yearly') {
+    const a = D(p.date), d = D(date);
+    if (a.getUTCMonth() !== d.getUTCMonth()) return false;
+    const last = daysInMonth(d.getUTCFullYear(), d.getUTCMonth() + 1);
+    return d.getUTCDate() === Math.min(a.getUTCDate(), last);
   }
   return false;
 }
